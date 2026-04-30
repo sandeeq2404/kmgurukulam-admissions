@@ -1,152 +1,126 @@
-import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function HeroSection() {
-  const [showHint, setShowHint] = useState(false);
+  const [showScroll, setShowScroll] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowHint(true);
-      setTimeout(() => setShowHint(false), 4000);
-    }, 3000);
-
-    return () => clearTimeout(timer);
+    const showTimer = setTimeout(() => setShowScroll(true), 3000);
+    const hideTimer = setTimeout(() => setShowScroll(false), 8000);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+    };
   }, []);
 
+  useEffect(() => {
+    const handleScroll = () => setShowScroll(false);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const container = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.3 } },
+  };
+
+  const item = {
+    hidden: { opacity: 0, y: 15 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  };
+
   return (
-    // Changed flex alignment to items-start to push content higher
-    <div className="relative min-h-screen flex items-start justify-center text-center overflow-hidden bg-[#f5efe6]">
+    <div className="bg-[#f9fafb] flex flex-col items-center text-center px-4 pt-6 pb-6">
 
-      {/* MOBILE BORDER */}
-      <img
-        src="/border.png"
-        alt="mobile-border"
-        className="
-          absolute inset-0 w-full h-full
-          object-cover object-top
-          pointer-events-none
-          scale-[1.05]
-          md:hidden
-          z-10
-        "
-      />
+      <div className="relative w-full max-w-md">
 
-      {/* DESKTOP BACKGROUND */}
-      <img
-        src="/desktop-banner.png"
-        alt="desktop-banner"
-        className="
-          hidden md:block
-          absolute inset-0 w-full h-full
-          object-cover object-bottom
-          pointer-events-none
-          opacity-60
-          z-10
-        "
-      />
+        {/* IMAGE */}
+        <img src="/images/hero.webp" className="w-full block" alt="School" />
 
-      {/* FADE */}
-      <div className="absolute bottom-0 w-full h-28 bg-gradient-to-b from-transparent to-[#f5efe6] z-20" />
-
-      {/* CONTENT */}
-      {/* Pushed content down slightly with pt-24 so it doesn't hit the absolute top */}
-      <div className="relative z-40 max-w-5xl px-4 pt-24 md:pt-32">
-
-        {/* TITLE - Increased size */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-lg md:text-3xl tracking-widest text-gray-600 font-serif mb-2"
-        >
-          Wedding Invitation
-        </motion.p>
-
-        {/* SUBTITLE - Increased size slightly */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="text-sm md:text-xl text-gray-500 font-serif mb-6 md:mb-12"
-        >
-          Together with our families
-        </motion.p>
-
-        {/* NAMES */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-6">
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-script text-teal-800"
-          >
-            S. Pravin Bala
-          </motion.h1>
-
-          <motion.span className="text-3xl md:text-5xl text-gray-500 font-script">
-            &
-          </motion.span>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-script text-teal-800"
-          >
-            L. Preethi
-          </motion.h1>
-        </div>
-
-        {/* DIVIDER */}
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: "5rem" }}
-          transition={{ delay: 1.4 }}
-          className="h-[1px] bg-gray-400 my-6 md:my-12 mx-auto"
+        {/* LOGO */}
+        <img
+          src="/logo/littleorchids.webp"
+          alt="Little Orchids"
+          className="absolute top-4 left-1/2 -translate-x-1/2 w-28 drop-shadow-md"
         />
 
-        {/* TEXT */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.8 }}
-          className="text-base md:text-2xl text-gray-700 font-serif leading-relaxed max-w-2xl mx-auto"
+        {/* CONTENT */}
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="absolute inset-0 flex flex-col items-center pt-24 px-6"
         >
-          With love and joy, we invite you to celebrate our wedding and share this beautiful beginning with us.
-        </motion.p>
 
-      </div>
-
-      {/* SCROLL ARROW */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 1.5 }}
-        className="absolute bottom-20 md:bottom-10 left-1/2 -translate-x-1/2 text-teal-800 text-xl md:text-3xl z-50"
-      >
-        ↓
-      </motion.div>
-
-      {/* POPUP - Ensured it is centered at the bottom */}
-      <AnimatePresence>
-        {showHint && (
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            className="
-              fixed bottom-32 md:bottom-24 left-1/2 -translate-x-1/2
-              bg-teal-800 text-white
-              px-6 py-3 md:px-8 md:py-4
-              rounded-full shadow-lg
-              text-sm md:text-lg font-serif
-              z-50
-            "
+          {/* 🔥 TITLE (BOLD + RED) */}
+          <motion.h2
+            variants={item}
+            className="heading-font text-3xl md:text-5xl font-bold text-red-600 tracking-wide mt-10 mb-3"
           >
-            Scroll to Explore ↓
-          </motion.div>
-        )}
-      </AnimatePresence>
+            We are Reopening!
+          </motion.h2>
 
+          {/* SUB TITLE */}
+          <motion.p
+            variants={item}
+            className="text-sm md:text-base text-gray-800 font-medium leading-relaxed max-w-[280px]"
+          >
+            Academic Year 2026 – 2027
+          </motion.p>
+
+          {/* MAIN TEXT */}
+          <motion.p
+            variants={item}
+            className="text-sm text-gray-600 mt-4 mb-6 max-w-xs leading-relaxed"
+          >
+            We’re excited to welcome your child back to a joyful and nurturing learning environment 💛  
+            Admissions are now open — secure your child’s seat today!
+          </motion.p>
+
+          {/* CTA */}
+          <motion.a
+  variants={item}
+  href="https://kmgurukulam.in/admission"
+target="_blank"
+rel="noopener noreferrer"
+  className="
+    bg-white text-red-600 
+    border border-red-500 
+    font-semibold tracking-wide 
+    px-6 py-3 rounded-full 
+    shadow-md transition-all 
+    hover:bg-red-50 active:scale-95
+    flex items-center gap-2
+  "
+>
+  Apply for Admission
+</motion.a>
+
+          {/* SCROLL */}
+          {/* 🔽 SCROLL INDICATOR (STATIC AFTER ANIMATION) */}
+<motion.div
+  variants={item}
+  initial={{ opacity: 0, y: 10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.8, delay: 1.5 }}
+  onClick={() =>
+    window.scrollTo({
+      top: window.innerHeight,
+      behavior: "smooth",
+    })
+  }
+  className="mt-10 cursor-pointer flex flex-col items-center"
+>
+  <p className="text-[10px] tracking-[0.3em] text-gray-400 uppercase">
+    Scroll down to reveal the reopening date
+  </p>
+
+  {/* subtle line indicator */}
+  <div className="w-[1px] h-6 bg-gray-300 mt-2" />
+</motion.div>
+
+        </motion.div>
+      </div>
     </div>
   );
 }

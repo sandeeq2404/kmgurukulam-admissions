@@ -1,111 +1,87 @@
 import { motion } from "framer-motion";
 
-const venues = [
-  {
-    title: "Chennai Venue",
-    place: "ECR VGP Golden Beach",
-    address: "Valluvar Gardens, Injambakkam, Chennai",
-    map: "https://www.google.com/maps?q=VGP+Golden+Beach+Chennai&output=embed",
-    link: "https://www.google.com/maps?q=VGP+Golden+Beach+Chennai",
-  },
-  {
-    title: "Coimbatore Venue",
-    place: "Guna Hall, Hotel Anandhaas",
-    address: "Puliyakulam Road, Coimbatore - 641037",
-    map: "https://www.google.com/maps?q=Guna+Hall+Coimbatore&output=embed",
-    link: "https://www.google.com/maps?q=Guna+Hall+Coimbatore",
-  },
-];
-
 export default function MapSection() {
   return (
-    <section className="relative py-24 px-6 bg-[#f8f3eb] text-center overflow-hidden">
-
-      {/* 🔥 TOP BLEND (MATCH PREVIOUS SECTION) */}
-      <div className="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-[#f5efe6] to-transparent" />
+    <section className="py-16 px-4 bg-white text-center">
 
       {/* TITLE */}
       <motion.h2
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="text-4xl md:text-5xl font-script text-teal-800 mb-16"
+        transition={{ duration: 0.6 }}
+        className="heading-font text-3xl text-blue-700 tracking-wide mb-8"
       >
-        Find Your Way
+        Visit Our School
       </motion.h2>
 
-      {/* VENUES */}
-      <div className="space-y-20 max-w-3xl mx-auto">
-
-        {venues.map((v, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="bg-[#fdfaf5] rounded-2xl shadow-lg p-8 border border-[#e6dfd3]"
-          >
-
-            {/* TITLE */}
-            <h3 className="text-2xl md:text-3xl font-script text-teal-800 mb-2">
-              {v.title}
-            </h3>
-
-            {/* PLACE */}
-            <p className="text-lg text-amber-600 font-serif mb-4">
-              {v.place}
-            </p>
-
-            {/* ADDRESS */}
-            <p className="text-sm text-gray-600 font-serif mb-6">
-              {v.address}
-            </p>
-
-            {/* MAP */}
-            <div className="w-full h-56 rounded-xl overflow-hidden shadow-md mb-6">
-              <iframe
-                src={v.map}
-                width="100%"
-                height="100%"
-                loading="lazy"
-              />
-            </div>
-
-            {/* BUTTON */}
-            <a
-              href={v.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                inline-block px-6 py-2 border border-teal-800 
-                text-teal-800 rounded-full font-serif
-                hover:bg-teal-800 hover:text-white transition
-              "
-            >
-              View Location
-            </a>
-
-          </motion.div>
-        ))}
-
-      </div>
-
-      {/* ✨ SUBTLE BACKGROUND ANIMATION */}
+      {/* CARD */}
       <motion.div
-        className="absolute bottom-10 left-10 opacity-10"
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ duration: 6, repeat: Infinity }}
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="max-w-md mx-auto bg-[#f9fafb] rounded-2xl shadow-sm p-6"
       >
-        <div className="w-24 h-24 border border-teal-800 rounded-full" />
+
+        {/* SCHOOL NAME */}
+        <h3 className="heading-font text-xl text-gray-800 mb-2">
+          Little Orchids Preschool
+        </h3>
+
+        {/* ADDRESS */}
+        <p className="text-sm text-gray-600 mb-5 leading-loose">
+          34/2, Pooram Prakasam Road, <br />
+          Balaji Nagar, Royapettah, <br />
+          Chennai, Tamil Nadu 600014
+        </p>
+
+        {/* MAP */}
+        <div className="w-full h-56 rounded-xl overflow-hidden mb-5">
+  <iframe
+    src="https://www.google.com/maps?q=Little+Orchids+Preschool+Chennai&output=embed"
+    width="100%"
+    height="100%"
+    loading="lazy"
+  />
+</div>
+
+{/* BUTTON */}
+<a
+  href="https://www.google.com/maps?q=Little+Orchids+Preschool+Chennai"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="inline-block bg-blue-600 text-white px-6 py-3 rounded-full text-sm font-medium tracking-wide hover:bg-blue-700 transition"
+>
+  📍 Open in Maps
+</a>
+
       </motion.div>
 
-      <motion.div
-        className="absolute top-10 right-10 opacity-10"
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ duration: 6, repeat: Infinity }}
-      >
-        <div className="w-16 h-16 border border-amber-600 rounded-full" />
-      </motion.div>
+      {/* 🔗 WEBSITE CTA */}
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6 }}
+  className="mt-10 text-center"
+>
+
+  <p className="heading-font text-xl text-gray-800 mb-2">
+    Know more about us
+  </p>
+
+  <p className="text-sm text-gray-500 mb-4">
+    Visit our website to explore programs, activities and more ✨
+  </p>
+
+  <a
+    href="https://littleorchidspreschool.com/"   // 🔁 replace with your actual link
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-block border border-blue-600 text-blue-600 px-6 py-2 rounded-full text-sm font-medium tracking-wide hover:bg-blue-600 hover:text-white transition"
+  >
+    🌐 Visit Website
+  </a>
+
+</motion.div>
 
     </section>
   );

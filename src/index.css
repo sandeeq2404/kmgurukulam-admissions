@@ -2,3 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f9fafb;
+  -webkit-font-smoothing: antialiased;
+}
+
+.heading-font {
+  font-family: 'Playfair Display', serif;
+  letter-spacing: 0.3px;
+}

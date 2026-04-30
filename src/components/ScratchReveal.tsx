@@ -1,105 +1,112 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import ScratchCircle from "./ScratchCircle";
+import { useState, useRef, useEffect } from "react";
+import confetti from "canvas-confetti";
 
-// 👇 ADD CONFETTI HERE 
-const Confetti = () => {
-  const height = typeof window !== "undefined" ? window.innerHeight : 800;
-
-  return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden z-50">
-      {[...Array(60)].map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{
-            y: -100,
-            x: `${Math.random() * 100}vw`, 
-            rotate: Math.random() * 360,
-          }}
-          animate={{
-            y: height + 100,
-            rotate: 360,
-          }}
-          transition={{
-            duration: 2 + Math.random() * 2,
-            delay: Math.random() * 1.5,
-          }}
-          className="absolute"
-          style={{
-            width: `${6 + Math.random() * 6}px`,
-            height: `${10 + Math.random() * 10}px`,
-            backgroundColor: ["#115e59", "#8b4513", "#0d9488", "#92400e"][i % 4],
-            borderRadius: "2px",
-          }}
-        />
-      ))}
-    </div>
-  );
-};
+const values = ["04", "June", "2026"];
 
 export default function ScratchReveal() {
-  const [count, setCount] = useState(0);
-  const [showConfetti, setShowConfetti] = useState(false);
+  const [revealed, setRevealed] = useState([false, false, false]);
+  const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
 
-  const handleReveal = () => {
-    setCount((prev) => prev + 1);
-  };
-
+  // 🎉 trigger confetti when all revealed
   useEffect(() => {
-    if (count === 3) {
-      setShowConfetti(true);
-
-      setTimeout(() => {
-        setShowConfetti(false);
-      }, 3000);
+    if (revealed.every((r) => r)) {
+      confetti({
+        particleCount: 120,
+        spread: 80,
+        origin: { y: 0.6 },
+      });
     }
-  }, [count]);
+  }, [revealed]);
+
+  const handleScratch = (index: number) => {
+    setRevealed((prev) => {
+      const updated = [...prev];
+      updated[index] = true;
+      return updated;
+    });
+  };
+  useEffect(() => {
+  canvases.current.forEach((canvas) => {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.fillStyle = "#cbd5f5"; // 🔵 theme color
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  });
+}, []);
 
   return (
-    <section className="py-28 text-center bg-[#f5efe6] relative overflow-hidden">
+    <div className="py-12 bg-[#f9fafb] text-center">
 
-      <h2 className="text-4xl md:text-5xl font-script text-teal-800 mb-6">
-        Reveal the Date
-      </h2>
+      <h3 className="heading-font text-xl text-gray-700 mb-6">
+        ✨ Scratch to reveal reopening date
+      </h3>
 
-      <p className="font-serif text-gray-600 mb-8 max-w-xl mx-auto px-4">
-        A special moment awaits you. Gently unveil each piece to discover
-        the day we begin our beautiful journey together.
-      </p>
+      <div className="flex justify-center gap-4">
 
-      {/* Button-like instruction tag */}
-      <div className="mb-12">
-        <p className="inline-block px-6 py-2 rounded-full border border-teal-800/20 bg-teal-800/5 text-teal-800 font-serif text-sm tracking-widest uppercase shadow-sm cursor-default">
-          Scratch the cards
-        </p>
+        {values.map((val, i) => (
+          <div key={i} className="relative">
+
+            {/* VALUE */}
+            <div className="
+              w-24 h-24 rounded-full 
+              flex items-center justify-center 
+              text-lg font-semibold 
+              bg-white shadow-md
+            ">
+              {revealed[i] ? val : "?"}
+            </div>
+
+            {/* SCRATCH LAYER */}
+            {!revealed[i] && (
+              <canvas
+  ref={(el) => (canvases.current[i] = el)}
+  width={100}
+  height={100}
+  className="absolute top-0 left-0 rounded-full cursor-pointer"
+  style={{ touchAction: "none" }}   // ✅ ADD THIS
+  onMouseMove={(e) => scratch(e, i)}
+  onTouchMove={(e) => scratch(e, i)}
+/>
+            )}
+
+          </div>
+        ))}
+
       </div>
-
-      <div className="flex justify-center gap-6 md:gap-10 px-4">
-        <ScratchCircle value="20" onReveal={handleReveal} />
-        <ScratchCircle value="APR" onReveal={handleReveal} />
-        <ScratchCircle value="2026" onReveal={handleReveal} />
-      </div>
-
-      {/* FINAL MESSAGE - Now properly centered and padded */}
-      <AnimatePresence>
-        {count === 3 && (
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-16 px-6" /* Added padding here */
-          >
-            <p className="text-2xl md:text-3xl font-serif text-teal-900 max-w-2xl mx-auto leading-relaxed">
-              We look forward to celebrating this beautiful day with you
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* CONFETTI */}
-      <AnimatePresence>
-        {showConfetti && <Confetti />}
-      </AnimatePresence>
-      
-    </section>
+    </div>
   );
+
+  // 🧠 SCRATCH LOGIC
+  function scratch(e: any, index: number) {
+    const canvas = canvases.current[index];
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 🔥 Check reveal %
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let cleared = 0;
+
+    for (let i = 0; i < imageData.data.length; i += 4) {
+      if (imageData.data[i + 3] === 0) cleared++;
+    }
+
+    const percent = cleared / (canvas.width * canvas.height);
+
+    if (percent > 0.5) {
+      handleScratch(index);
+    }
+  }
 }

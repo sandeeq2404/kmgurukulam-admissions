@@ -1,125 +1,84 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
-/* ================= PREMIUM UNIT ================= */
-
-// Removed TypeScript to fix syntax errors in standard .jsx environments
-const Unit = React.memo(({ value, label }) => {
-  return (
-    <div className="flex flex-col items-center">
-      {/* Responsive sizing applied: 
-        Mobile: w-[62px] h-[70px]
-        Tablet/Desktop: w-[100px] h-[110px] 
-      */}
-      <div className="relative w-[62px] sm:w-[80px] md:w-[100px] h-[70px] sm:h-[90px] md:h-[110px] flex items-center justify-center overflow-hidden bg-slate-50 rounded-xl md:rounded-2xl border border-gray-100 shadow-sm">
-        <AnimatePresence>
-          <motion.span
-            key={value}
-            initial={{ y: 40, opacity: 0, scale: 0.9 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: -40, opacity: 0, scale: 0.9 }}
-            transition={{
-              type: "spring",
-              stiffness: 250,
-              damping: 25,
-              mass: 1
-            }}
-            className="absolute text-4xl sm:text-5xl md:text-7xl font-serif text-teal-900"
-          >
-            {String(value).padStart(2, "0")}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-
-      <span className="text-[9px] sm:text-xs md:text-sm tracking-[0.15em] md:tracking-[0.3em] uppercase text-gray-400 mt-3 md:mt-4 font-medium">
-        {label}
-      </span>
-    </div>
-  );
-});
-
-/* ================= MAIN COMPONENT ================= */
+import { useEffect, useState } from "react";
 
 export default function CountdownTimer() {
-  const [isMounted, setIsMounted] = useState(false);
-  
-  // Grouped state for cleaner updates
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0
-  });
+  const targetDate = new Date("2026-06-04T00:00:00");
 
-  useEffect(() => {
-  setIsMounted(true);
+  const calculateTimeLeft = () => {
+    const difference = targetDate.getTime() - new Date().getTime();
 
-  const weddingDate = new Date("2026-04-20T06:00:00+05:30").getTime();
+    if (difference <= 0) return null;
 
-  const updateCountdown = () => {
-    const now = new Date().getTime();
-    const diff = weddingDate - now;
-
-    if (diff > 0) {
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-
-      setTimeLeft(prev => ({
-        days: prev.days !== d ? d : prev.days,
-        hours: prev.hours !== h ? h : prev.hours,
-        minutes: prev.minutes !== m ? m : prev.minutes,
-        seconds: s // only this updates every second
-      }));
-    }
+    return {
+      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+      minutes: Math.floor((difference / 1000 / 60) % 60),
+      seconds: Math.floor((difference / 1000) % 60),
+    };
   };
 
-  updateCountdown();
-  const interval = setInterval(updateCountdown, 1000);
+  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
 
-  return () => clearInterval(interval);
-}, []);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
 
-  if (!isMounted) return null;
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!timeLeft) {
+    return (
+      <div className="text-center py-10 bg-[#fff5f5]">
+        <p className="text-red-600 font-semibold text-lg">
+          🎉 School Reopened!
+        </p>
+        <p className="text-gray-500 text-sm mt-1">
+          Welcome back to a joyful learning journey 💛
+        </p>
+      </div>
+    );
+  }
 
   return (
-    // Added overflow-hidden to the section to ensure nothing ever causes horizontal scroll
-    <section className="py-16 md:py-24 px-2 sm:px-6 bg-[#f8f3eb] text-center w-full overflow-hidden">
-      
+    <div className="w-full bg-[#fff5f5] py-14 px-4 flex flex-col items-center text-center">
+
+      {/* 🎉 HAPPY TEXT */}
+      <h3 className="heading-font text-2xl text-red-600 mb-2">
+        🎉 The big day is revealed!
+      </h3>
+
+      <p className="text-sm text-gray-600 mb-6 max-w-sm">
+        We can’t wait to welcome your little one back!  
+        Get ready for a joyful learning journey 💛
+      </p>
+
       {/* TITLE */}
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, ease: "easeOut" }}
-        className="text-3xl md:text-5xl font-serif text-teal-900 mb-3 md:mb-4"
-      >
-        Counting Down
-      </motion.h2>
+      <h4 className="heading-font text-xl text-gray-800 mb-1">
+        Reopening Countdown
+      </h4>
 
-      <motion.p 
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, delay: 0.3 }}
-        className="text-gray-500 font-serif italic text-base md:text-lg mb-10 md:mb-16"
-      >
-        Until we say "I do"
-      </motion.p>
+      <p className="text-sm text-gray-500 mb-8">
+        June 4, 2026
+      </p>
 
-      {/* NUMBERS */}
-      {/* Adjusted gaps (gap-1 on mobile, gap-8 on desktop) to fit all screens */}
-      <div className="flex justify-center items-center max-w-full mx-auto gap-1 sm:gap-4 md:gap-8">
-        <Unit value={timeLeft.days} label="Days" />
-        <span className="text-xl sm:text-3xl md:text-5xl text-teal-900/30 font-serif -mt-6 md:-mt-8 px-1 sm:px-0">:</span>
-        <Unit value={timeLeft.hours} label="Hours" />
-        <span className="text-xl sm:text-3xl md:text-5xl text-teal-900/30 font-serif -mt-6 md:-mt-8 px-1 sm:px-0">:</span>
-        <Unit value={timeLeft.minutes} label="Minutes" />
-        <span className="text-xl sm:text-3xl md:text-5xl text-teal-900/30 font-serif -mt-6 md:-mt-8 px-1 sm:px-0">:</span>
-        <Unit value={timeLeft.seconds} label="Seconds" />
+      {/* TIMER */}
+      <div className="flex justify-center gap-3 w-full max-w-md">
+
+        {Object.entries(timeLeft).map(([key, value]) => (
+          <div
+            key={key}
+            className="flex-1 max-w-[80px] bg-white px-4 py-4 rounded-xl shadow-sm text-center"
+          >
+            <p className="text-xl font-semibold text-red-600">
+              {value}
+            </p>
+            <p className="text-[10px] text-gray-500 uppercase tracking-wide mt-1">
+              {key}
+            </p>
+          </div>
+        ))}
+
       </div>
-
-    </section>
+    </div>
   );
 }
