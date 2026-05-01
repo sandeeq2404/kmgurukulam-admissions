@@ -58,7 +58,7 @@ export default function CountdownTimer() {
       </h4>
 
       <p className="text-sm text-gray-500 mb-8">
-        June 4, 2026
+        June 3, 2026
       </p>
 
       {/* TIMER */}

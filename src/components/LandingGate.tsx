@@ -29,7 +29,7 @@ export default function EnvelopeLanding({ onOpen }: EnvelopeLandingProps) {
     >
       {/* LOGO */}
       <img
-        src="/logo/littleorchids.webp"
+        src="/logo/kmgurukulam.webp"
         alt="Little Orchids"
         className="w-36 mb-6"
       />

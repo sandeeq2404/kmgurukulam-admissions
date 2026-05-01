@@ -39,7 +39,7 @@ export default function HeroSection() {
 
         {/* LOGO */}
         <img
-          src="/logo/littleorchids.webp"
+          src="/logo/kmgurukulam.webp"
           alt="Little Orchids"
           className="absolute top-4 left-1/2 -translate-x-1/2 w-28 drop-shadow-md"
         />
